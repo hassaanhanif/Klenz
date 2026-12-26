@@ -88,8 +88,7 @@ class _NewClaimScreenState extends State<NewClaimScreen> {
 
     try {
       final files = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'txt', 'md', 'json', 'csv', 'png', 'jpg', 'jpeg'],
+        type: FileType.any,
       );
       if (files.isEmpty) return;
       final loaded = <_PendingUpload>[];

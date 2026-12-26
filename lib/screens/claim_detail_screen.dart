@@ -97,8 +97,7 @@ class _ClaimDetailScreenState extends State<ClaimDetailScreen> {
     if (cat == null) return;
 
     final picked = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'txt', 'md', 'json', 'csv', 'png', 'jpg', 'jpeg'],
+      type: FileType.any,
     );
     if (picked.isEmpty) return;
     final first = picked.first;
