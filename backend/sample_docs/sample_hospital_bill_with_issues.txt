@@ -1,0 +1,15 @@
+Hospital Bill / Invoice
+Hospital: City General Hospital
+Patient Name: Hassaan Hanif
+Admission Date: 2026-12-10
+Discharge Date: 2026-12-12
+Diagnosis: Acute Appendicitis
+
+Line Items:
+- Room Rent (per day): PKR 15,000
+- ECG Test: PKR 4,500
+- ECG Test: PKR 4,500
+- Comfort Kit: PKR 2,500
+- Surgical Supplies: PKR 12,000
+
+Stated Total: PKR 42,000

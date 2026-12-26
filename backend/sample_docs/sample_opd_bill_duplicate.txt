@@ -1,0 +1,13 @@
+OPD Clinic Receipt (Duplicate Consultation Charge)
+Hospital: Ali Medical Centre
+Patient Name: Hassaan Hanif
+Treatment Date: 2026-12-18
+Diagnosis: Seasonal Flu & Fever
+
+Line Items:
+- Specialist Consultation: PKR 3,000
+- Specialist Consultation: PKR 3,000
+- CBC Blood Test: PKR 1,500
+- Prescribed Antibiotics: PKR 2,200
+
+Stated Total: PKR 9,700

@@ -1,0 +1,8 @@
+Discharge Summary (Clean - Matches Hospital Bill)
+Hospital: Shifa International Hospital
+Patient Name: Hassaan Hanif
+Admission Date: 2026-12-10
+Discharge Date: 2026-12-12
+Diagnosis: Acute Appendicitis
+Procedure: Laparoscopic Appendectomy
+Condition on Discharge: Stable and fully recovered.

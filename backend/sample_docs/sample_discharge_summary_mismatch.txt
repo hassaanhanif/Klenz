@@ -1,0 +1,7 @@
+Discharge Summary
+Hospital: City General Hospital
+Patient Name: Ali Raza
+Admission Date: 2026-12-09
+Discharge Date: 2026-12-12
+Diagnosis: Acute Appendicitis
+Condition on Discharge: Stable and recovered.

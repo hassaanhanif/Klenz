@@ -1,0 +1,14 @@
+Hospital Bill / Invoice (Clean - Ready to Submit)
+Hospital: Shifa International Hospital
+Patient Name: Hassaan Hanif
+Admission Date: 2026-12-10
+Discharge Date: 2026-12-12
+Diagnosis: Acute Appendicitis
+
+Line Items:
+- Room Rent (per day): PKR 9,500
+- Surgeon Consultation Fee: PKR 18,000
+- Anesthesia Charges: PKR 8,500
+- Diagnostic Blood Panel: PKR 4,000
+
+Stated Total: PKR 40,000
