@@ -150,23 +150,34 @@ async def create_safepay_checkout(
 
     order_id = f"KLZ-PRO-{uuid.uuid4().hex[:10].upper()}"
     amount = settings.pro_monthly_price_pkr
-
-    payload = {
-        "client": settings.safepay_api_key.strip(),
-        "amount": amount,
-        "currency": "PKR",
-        "environment": settings.safepay_environment.lower(),
-    }
+    amount_paisas = amount * 100  # Safepay Payments 2.0 expects lowest currency unit (paisas)
+    env = settings.safepay_environment.lower()
+    api_base = _safepay_api_base()
 
     try:
         async with httpx.AsyncClient(timeout=18.0) as client:
-            resp = await client.post(
-                f"{_safepay_api_base()}/order/v1/init",
-                json=payload,
+            # 1. Create Payments 2.0 order tracker (trailing slash required!)
+            init_resp = await client.post(
+                f"{api_base}/order/payments/v3/",
+                json={
+                    "merchant_api_key": settings.safepay_api_key.strip(),
+                    "intent": "CYBERSOURCE",
+                    "mode": "payment",
+                    "currency": "PKR",
+                    "amount": amount_paisas,
+                },
                 headers={"Content-Type": "application/json"},
             )
-            resp.raise_for_status()
-            body = resp.json()
+            init_resp.raise_for_status()
+            body = init_resp.json()
+
+            # 2. Fetch short-lived passport token (tbt) for hosted checkout
+            tbt_resp = await client.post(
+                f"{api_base}/client/passport/v1/token",
+                json={},
+                headers={"X-SFPY-MERCHANT-SECRET": settings.safepay_secret_key.strip()},
+            )
+            tbt = tbt_resp.json().get("data", "") if tbt_resp.status_code == 200 else ""
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
@@ -174,8 +185,8 @@ async def create_safepay_checkout(
         )
 
     tracker = (
-        body.get("data", {}).get("token")
-        or body.get("data", {}).get("tracker", {}).get("token")
+        body.get("data", {}).get("tracker", {}).get("token")
+        or body.get("data", {}).get("token")
         or ""
     )
     if not tracker:
@@ -184,12 +195,14 @@ async def create_safepay_checkout(
             detail="Safepay did not return a valid payment tracker token.",
         )
 
+    embedded_host = "https://getsafepay.com/embedded/" if env == "production" else "https://sandbox.api.getsafepay.com/embedded/"
     checkout_url = (
-        f"{_safepay_checkout_base()}"
-        f"?env={settings.safepay_environment.lower()}"
-        f"&beacon={tracker}"
+        f"{embedded_host}"
+        f"?environment={env}"
+        f"&tracker={tracker}"
+        f"&tbt={tbt}"
         f"&order_id={order_id}"
-        f"&source=mobile"
+        f"&source=hosted"
         f"&redirect_url={settings.safepay_redirect_url}"
         f"&cancel_url={settings.safepay_cancel_url}"
     )
@@ -251,9 +264,14 @@ async def verify_safepay_payment(
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.get(
-                f"{_safepay_api_base()}/reporter/api/v1/payments/{payment.tracker_token}",
+                f"{_safepay_api_base()}/order/payments/v3/{payment.tracker_token}",
                 headers={"X-SFPY-MERCHANT-SECRET": settings.safepay_secret_key.strip()},
             )
+            if resp.status_code != 200:
+                resp = await client.get(
+                    f"{_safepay_api_base()}/reporter/api/v1/payments/{payment.tracker_token}",
+                    headers={"X-SFPY-MERCHANT-SECRET": settings.safepay_secret_key.strip()},
+                )
             if resp.status_code != 200:
                 return {
                     "verified": False,
@@ -264,7 +282,10 @@ async def verify_safepay_payment(
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Safepay verification error: {exc}")
 
-    state = str(data.get("data", {}).get("state", "")).upper()
+    state = str(
+        data.get("data", {}).get("tracker", {}).get("state")
+        or data.get("data", {}).get("state", "")
+    ).upper()
     if state in {"TRACKER_ENDED", "PAID", "SETTLED", "COMPLETED"}:
         _activate_pro(current_user, payment, db)
         return {"verified": True, "billing": get_billing_summary(current_user)}
