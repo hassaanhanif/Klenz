@@ -166,7 +166,10 @@ async def create_safepay_checkout(
                     "currency": "PKR",
                     "amount": amount_paisas,
                 },
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "X-SFPY-MERCHANT-SECRET": settings.safepay_secret_key.strip(),
+                },
             )
             init_resp.raise_for_status()
             body = init_resp.json()
