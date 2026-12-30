@@ -4,6 +4,7 @@ import '../core/widgets/klenz_widgets.dart';
 import '../state/klenz_app_state.dart';
 import 'admin_panel_screen.dart';
 import 'auth_screens.dart';
+import 'billing_screen.dart';
 import 'onboarding_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -104,6 +105,42 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            KlenzCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BillingScreen()),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: KlenzColors.lime,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(Icons.workspace_premium_outlined, color: KlenzColors.ink),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Plan & billing', style: KlenzTheme.body(14.5, color: KlenzColors.ink, weight: FontWeight.w600)),
+                        Text(
+                          user?.plan == 'pro'
+                              ? 'KLENZ Pro · Unlimited scans'
+                              : 'Free · ${user?.scansUsed ?? 0}/5 scans used · Upgrade PKR 200/mo',
+                          style: KlenzTheme.body(12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: KlenzColors.muted),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             if (user?.isAdmin == true) ...[
               KlenzCard(
                 color: KlenzColors.blue,

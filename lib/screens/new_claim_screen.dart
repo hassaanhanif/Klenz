@@ -9,6 +9,7 @@ import '../models/klenz_models.dart';
 import '../state/klenz_app_state.dart';
 import '../widgets/klenz_widgets.dart' show KlenzDashedContainer;
 import 'audit_results_screen.dart';
+import 'billing_screen.dart';
 import 'hospital_finder_screen.dart';
 
 class _PendingUpload {
@@ -214,9 +215,31 @@ class _NewClaimScreenState extends State<NewClaimScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(backgroundColor: KlenzColors.highText, content: Text('Error: $e')),
-      );
+      final msg = e.toString();
+      if (msg.toLowerCase().contains('free limit reached') || msg.toLowerCase().contains('upgrade to klenz pro')) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Free scan limit reached'),
+            content: Text(msg),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: KlenzColors.blue, foregroundColor: Colors.white),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const BillingScreen()));
+                },
+                child: const Text('Upgrade (PKR 200/mo)'),
+              ),
+            ],
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: KlenzColors.highText, content: Text('Error: $msg')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

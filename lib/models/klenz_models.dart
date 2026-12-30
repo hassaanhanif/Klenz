@@ -10,6 +10,8 @@ class KlenzUser {
   final bool strictComplianceMode;
   final bool biometricLockEnabled;
   final bool isAdmin;
+  final String plan;
+  final int scansUsed;
 
   const KlenzUser({
     required this.id,
@@ -23,6 +25,8 @@ class KlenzUser {
     required this.strictComplianceMode,
     required this.biometricLockEnabled,
     this.isAdmin = false,
+    this.plan = 'free',
+    this.scansUsed = 0,
   });
 
   String get firstName => fullName.trim().split(' ').first;
@@ -39,6 +43,8 @@ class KlenzUser {
         strictComplianceMode: j['strict_compliance_mode'] ?? false,
         biometricLockEnabled: j['biometric_lock_enabled'] ?? true,
         isAdmin: j['is_admin'] ?? false,
+        plan: j['plan']?.toString() ?? 'free',
+        scansUsed: (j['scans_used'] as num?)?.toInt() ?? 0,
       );
 }
 

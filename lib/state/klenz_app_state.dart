@@ -261,6 +261,28 @@ class KlenzAppState extends ChangeNotifier {
     await refreshAll();
   }
 
+  // ---- Billing & Safepay API ----
+  Future<Map<String, dynamic>> getBillingStatus() async {
+    return Map<String, dynamic>.from(await api.get('/billing/status') as Map);
+  }
+
+  Future<List<Map<String, dynamic>>> getBillingHistory() async {
+    final res = await api.get('/billing/history') as List;
+    return res.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<Map<String, dynamic>> createSafepayCheckout() async {
+    return Map<String, dynamic>.from(await api.post('/billing/safepay/checkout') as Map);
+  }
+
+  Future<Map<String, dynamic>> verifySafepayPayment(String trackerToken) async {
+    final res = Map<String, dynamic>.from(
+      await api.post('/billing/safepay/verify', body: {'tracker_token': trackerToken}) as Map,
+    );
+    await refreshProfileAndData();
+    return res;
+  }
+
   void _setBusy(bool val) {
     isLoading = val;
     lastError = null;

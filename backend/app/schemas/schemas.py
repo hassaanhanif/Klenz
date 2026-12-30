@@ -37,6 +37,9 @@ class UserResponse(BaseModel):
     insurance_provider: str
     email_verified: bool = False
     is_admin: bool = False
+    plan: str = "free"
+    scans_used: int = 0
+    subscription_expires_at: Optional[datetime] = None
     auto_audit_enabled: bool
     instant_alerts_enabled: bool
     strict_compliance_mode: bool

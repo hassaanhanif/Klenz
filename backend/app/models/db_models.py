@@ -39,6 +39,9 @@ class User(Base):
     terms_accepted = Column(Boolean, default=True)
     email_verified = Column(Boolean, default=False)
     is_admin = Column(Boolean, default=False)
+    plan = Column(String(32), default="free")  # free | pro
+    scans_used = Column(Integer, default=0)
+    subscription_expires_at = Column(DateTime(timezone=True), nullable=True)
     auto_audit_enabled = Column(Boolean, default=True)
     instant_alerts_enabled = Column(Boolean, default=True)
     strict_compliance_mode = Column(Boolean, default=False)
@@ -260,6 +263,25 @@ class InsuranceNetworkHospital(Base):
     verified_at = Column(DateTime(timezone=True), nullable=True)
     last_checked_at = Column(DateTime(timezone=True), default=_utcnow)
     created_at = Column(DateTime(timezone=True), default=_utcnow)
+
+
+class PaymentRecord(Base):
+    __tablename__ = "payments"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    user_id = Column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    provider = Column(String(32), default="safepay")
+    plan = Column(String(32), default="pro")
+    amount_pkr = Column(Integer, default=200)
+    currency = Column(String(8), default="PKR")
+    order_id = Column(String(80), index=True, nullable=False)
+    tracker_token = Column(String(120), default="")
+    checkout_url = Column(String(500), default="")
+    status = Column(String(32), default="pending")  # pending | paid | failed | cancelled
+    created_at = Column(DateTime(timezone=True), default=_utcnow)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class Notification(Base):

@@ -7,20 +7,38 @@ from .config import settings
 from .database import Base, SessionLocal, engine
 from .models.db_models import User
 from .modules.hospitals.router import router as hospitals_router
-from .routers import admin, audits, auth, claims, dashboard, documents, policies
+from .routers import admin, audits, auth, billing, claims, dashboard, documents, policies
 from .security import hash_password
 from .services.policy_kb import seed_pakistan_policy_kb
 
 # Initialize database tables & seed Pakistani insurance policy KB on startup
 Base.metadata.create_all(bind=engine)
 
-# Safe SQLite migration for is_admin column if upgrading an existing local DB
-if settings.database_url.startswith("sqlite"):
-    with engine.connect() as conn:
+# Safe column migrations for SQLite & PostgreSQL upgrades
+with engine.connect() as conn:
+    if settings.database_url.startswith("sqlite") or str(engine.url).startswith("sqlite"):
         cols = [row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()]
         if "is_admin" not in cols:
             conn.execute(text("ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0"))
-            conn.commit()
+        if "plan" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN plan VARCHAR(32) DEFAULT 'free'"))
+        if "scans_used" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN scans_used INTEGER DEFAULT 0"))
+        if "subscription_expires_at" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN subscription_expires_at TIMESTAMP NULL"))
+        conn.commit()
+    else:
+        for ddl in [
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS plan VARCHAR(32) DEFAULT 'free'",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS scans_used INTEGER DEFAULT 0",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_expires_at TIMESTAMPTZ NULL",
+        ]:
+            try:
+                conn.execute(text(ddl))
+            except Exception:
+                pass
+        conn.commit()
 
 with SessionLocal() as _db:
     seed_pakistan_policy_kb(_db)
@@ -56,6 +74,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(billing.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(policies.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")

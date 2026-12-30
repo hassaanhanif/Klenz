@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     osrm_url: str = "https://router.project-osrm.org"
     osm_user_agent: str = "KLENZ-HealthAudit/1.0 (https://klenz.health; contact@klenz.health)"
 
+    # Freemium Scan Quota & Safepay Payment Gateway
+    free_scans_limit: int = 5
+    pro_monthly_price_pkr: int = 200
+    safepay_environment: str = "sandbox"  # sandbox | production
+    safepay_api_key: str = ""
+    safepay_secret_key: str = ""
+    safepay_webhook_secret: str = ""
+    safepay_redirect_url: str = "https://klenz-production.up.railway.app/api/v1/billing/safepay/callback"
+    safepay_cancel_url: str = "https://klenz-production.up.railway.app/api/v1/billing/safepay/cancel"
+
     def ensure_dirs(self) -> Path:
         p = Path(self.upload_dir)
         p.mkdir(parents=True, exist_ok=True)

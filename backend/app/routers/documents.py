@@ -25,6 +25,7 @@ from ..database import get_db
 from ..models.db_models import ClaimDocument, User
 from ..schemas.schemas import DocumentResponse
 from ..security import get_current_user
+from .billing import is_pro_active
 from .claims import get_owned_claim
 
 router = APIRouter(tags=["Documents"])
@@ -91,6 +92,18 @@ async def upload_claim_document(
 ):
     get_owned_claim(claim_id, current_user, db)
 
+    # Freemium Scan Quota Enforcement: 5 free scans, then KLENZ Pro (PKR 200/month)
+    if not is_pro_active(current_user):
+        used = int(current_user.scans_used or 0)
+        if used >= settings.free_scans_limit:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail=(
+                    f"Free limit reached ({used}/{settings.free_scans_limit} document scans used). "
+                    f"Upgrade to KLENZ Pro (PKR {settings.pro_monthly_price_pkr}/month) via Safepay for unlimited scans."
+                ),
+            )
+
     original_name = file.filename or "document.txt"
     ext = Path(original_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -139,6 +152,8 @@ async def upload_claim_document(
         error_detail=err,
     )
     db.add(doc)
+    if not is_pro_active(current_user):
+        current_user.scans_used = int(current_user.scans_used or 0) + 1
     claim = get_owned_claim(claim_id, current_user, db)
     if resolved_category != "insurance_policy" and claim.status in {"draft", "awaiting_documents"}:
         claim.status = "ready_for_audit"
